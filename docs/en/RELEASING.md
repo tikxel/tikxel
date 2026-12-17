@@ -15,7 +15,7 @@ The `tikxel` CLI package (located at `packages/cli`, bundling the complete versi
    git tag v0.1.1
    git push origin v0.1.1
    ```
-4. GitHub Actions validates `typecheck`, `test`, `check:ui`, `registry:build`, `build:cli`, verifies the git tag matches `packages/cli/package.json`, and publishes `tikxel` using the `NPM_TOKEN` repository secret.
+4. GitHub Actions validates `typecheck`, `test`, `check:ui`, `registry:build`, `build:cli`, verifies the git tag matches `packages/cli/package.json`, and publishes `tikxel` directly via npm **OIDC Trusted Publishing** (`id-token: write`, no long-lived `NPM_TOKEN` secret required).
 
 ## Syncing the Standalone Website (`tikxel/ui`)
 

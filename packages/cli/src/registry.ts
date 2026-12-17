@@ -65,10 +65,47 @@ export async function readRegistryIndex() {
   return index
 }
 
+function editDistance(a: string, b: string): number {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => i)
+  for (let j = 1; j <= b.length; j += 1) {
+    let prev = dp[0]!
+    dp[0] = j
+    for (let i = 1; i <= a.length; i += 1) {
+      const next = dp[i]!
+      dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i]!, dp[i - 1]!)
+      prev = next
+    }
+  }
+  return dp[a.length]!
+}
+
+/** Suggest close registry item names when a user or AI agent mistypes a component slug. */
+export function suggestRegistryItems(query: string, candidates: string[], limit = 3): string[] {
+  const normalized = query.toLowerCase()
+  return candidates
+    .map((candidate) => {
+      const lower = candidate.toLowerCase()
+      const contains = lower.includes(normalized) || normalized.includes(lower)
+      const distance = editDistance(normalized, lower)
+      const maxAllowed = Math.max(2, Math.floor(Math.max(normalized.length, lower.length) / 2))
+      return { candidate, contains, distance, maxAllowed }
+    })
+    .filter((entry) => entry.contains || entry.distance <= entry.maxAllowed)
+    .sort((a, b) => Number(b.contains) - Number(a.contains) || a.distance - b.distance || a.candidate.localeCompare(b.candidate))
+    .slice(0, limit)
+    .map((entry) => entry.candidate)
+}
+
+function unknownRegistryError(name: string, candidates: string[]) {
+  const suggestions = suggestRegistryItems(name, candidates)
+  const hint = suggestions.length > 0 ? ` Did you mean: ${suggestions.join(", ")}?` : ""
+  return new Error(`Unknown registry item: ${name}.${hint}`)
+}
+
 export async function readRegistryItem(name: string) {
   const index = await readRegistryIndex()
-  const existsInIndex = index.items.some((item) => item.name === name)
-  if (!existsInIndex) throw new Error("Unknown registry item: " + name)
+  const candidates = index.items.map((item) => item.name)
+  if (!candidates.includes(name)) throw unknownRegistryError(name, candidates)
   const item = await readJson<RegistryItem>(name)
   if (item.name !== name) throw new Error("Mismatched registry item: " + name)
   return item
@@ -90,10 +127,11 @@ export async function resolveRegistryItems(names: string[]) {
   const resolved = new Map<string, RegistryItem>()
   const visiting = new Set<string>()
   const index = await readRegistryIndex()
-  const available = new Set(index.items.map((item) => item.name))
+  const candidates = index.items.map((item) => item.name)
+  const available = new Set(candidates)
   async function visit(name: string) {
     if (resolved.has(name)) return
-    if (!available.has(name)) throw new Error("Unknown registry item: " + name)
+    if (!available.has(name)) throw unknownRegistryError(name, candidates)
     if (visiting.has(name)) throw new Error("Registry cycle at " + name)
     visiting.add(name)
     const item = await readJson<RegistryItem>(name)

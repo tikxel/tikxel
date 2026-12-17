@@ -32,7 +32,7 @@ npx tikxel doctor --cwd .
 | `tikxel update [--dry-run \| --check] [--force]` | Atomically upgrade managed sources while protecting local edits. |
 | `tikxel diff [component...] [--json]` | Compare local files against the latest registry snapshot. |
 | `tikxel info <component> [--json]` | Inspect component metadata, files, dependencies, and runtime flags. |
-| `tikxel list [--category <name>] [--json]` | List available registry items (machine-readable with `--json`). |
+| `tikxel list [--category <name>] [--search <term>] [--json]` | List or search available registry items (machine-readable with `--json`). |
 | `tikxel doctor [--json] [--cwd .]` | Verify Skyline/WebView safety, CSS entry, dependencies, and lockfile. |
 
 ## CSS Setup

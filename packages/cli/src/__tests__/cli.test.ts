@@ -417,4 +417,40 @@ describe("source upgrades", () => {
     expect(doctorCode).toBe(1)
     expect(JSON.parse(doctorOut.join("\n")).ok).toBe(false)
   })
+
+  it("supports list --search, typo suggestions on unknown items, and Skyline hazard detection in doctor", async () => {
+    const cwd = await fixture()
+
+    const searchOut: string[] = []
+    expect(
+      await runCli(["list", "--search", "sheet", "--category", "overlays", "--json"], {
+        stdout: (l) => searchOut.push(l)
+      })
+    ).toBe(0)
+    const searched = JSON.parse(searchOut.join("\n"))
+    expect(searched.count).toBeGreaterThan(0)
+    expect(searched.items.some((item: { name: string }) => item.name === "sheet")).toBe(true)
+    expect(searched.items.every((item: { category: string }) => item.category === "overlays")).toBe(true)
+
+    const typoErr: string[] = []
+    expect(await runCli(["info", "buttn"], { stderr: (l) => typoErr.push(l) })).toBe(1)
+    expect(typoErr.join("\n")).toContain("Did you mean:")
+    expect(typoErr.join("\n")).toContain("button")
+
+    await runCli(["init", "--cwd", cwd, "--yes"], quiet)
+    await mkdir(path.join(cwd, "src/components/ui"), { recursive: true })
+    await writeFile(
+      path.join(cwd, "src/components/ui/skyline-bad.tsx"),
+      'export const Bad = () => <Text className="flex shadow-lg">bad</Text>\n'
+    )
+    const doctorErr: string[] = []
+    const code = await runCli(["doctor", "--json", "--cwd", cwd], {
+      stdout: (l) => doctorErr.push(l),
+      stderr: (l) => doctorErr.push(l)
+    })
+    expect(code).toBe(1)
+    const report = JSON.parse(doctorErr.join("\n"))
+    expect(report.problems.some((p: string) => p.includes("Skyline CSS hazard"))).toBe(true)
+    expect(report.problems.some((p: string) => p.includes("Skyline <Text> cannot use flex/inline-flex"))).toBe(true)
+  })
 })

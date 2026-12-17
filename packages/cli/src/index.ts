@@ -69,7 +69,7 @@ export async function runCli(argv: string[], io: Io = {}) {
           "  update [--dry-run | --check] [--force] [--cwd .]",
           "  diff [component...] [--json] [--cwd .]",
           "  info <component> [--json]",
-          "  list [--category <name>] [--json]",
+          "  list [--category <name>] [--search <term>] [--json]",
           "  doctor [--json] [--cwd .]",
           "  --version, -v"
         ]

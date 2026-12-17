@@ -4,6 +4,18 @@ All notable changes to **Tikxel** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-17
+
+### Added
+
+- **`tikxel list --search <term>`**: Filter registry components by keyword across `name`, `title`, and `description` (compatible with `--category` and `--json`).
+- **Typo Recovery Hints**: `tikxel info` and `tikxel add` now return close `"Did you mean: ...?"` suggestions when an unknown component slug is entered.
+- **Stronger Skyline `tikxel doctor` Diagnostics**: Added WXSS/Skyline class checks for Tailwind v4 layered `shadow-*`, `ring-*`, `divide-[xy]-`, and `<Text>` flex containers under `config.aliases.components`.
+
+### Changed
+
+- **Keyless OIDC Trusted Publishing**: Switched `.github/workflows/publish.yml` to pure npm Trusted Publishing (`id-token: write`, removing `registry-url` token placeholder and `NODE_AUTH_TOKEN`).
+
 ## [0.1.0] - 2026-12-17
 
 ### Added

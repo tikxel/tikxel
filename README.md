@@ -78,7 +78,7 @@ Published on npm as [`tikxel`](https://www.npmjs.com/package/tikxel) (Node.js `>
 | `tikxel update [--dry-run \| --check] [--force] [--cwd .]` | Atomically upgrade managed sources while protecting local modifications. |
 | `tikxel diff [component...] [--json] [--cwd .]` | Show differences between local files and the current registry snapshot. |
 | `tikxel info <component> [--json]` | Inspect component metadata, files, dependencies, and Skyline/WebView flags. |
-| `tikxel list [--category <name>] [--json]` | List available registry items, filterable by category. |
+| `tikxel list [--category <name>] [--search <term>] [--json]` | List or search available registry items, filterable by category or keyword. |
 | `tikxel doctor [--json] [--cwd .]` | Check Skyline/WebView rules, CSS entry, dependencies, lockfile, and local imports. |
 | `tikxel --version` | Print the installed CLI version. |
 

@@ -15,7 +15,7 @@
    git tag v0.1.1
    git push origin v0.1.1
    ```
-4. GitHub Actions 将自动执行 `typecheck`、`test`、`check:ui`、`registry:build`、`build:cli`，校验标签与版本号一致后，使用仓库 Secret `NPM_TOKEN` 将 `tikxel` 自动发布到 npmjs。
+4. GitHub Actions 将自动执行 `typecheck`、`test`、`check:ui`、`registry:build`、`build:cli`，校验标签与版本号一致后，通过 npm **OIDC Trusted Publishing**（`id-token: write`，无需长期 `NPM_TOKEN` 密钥）将 `tikxel` 自动发布到 npmjs。
 
 ## 同步独立官网仓库（`tikxel/ui`）
 

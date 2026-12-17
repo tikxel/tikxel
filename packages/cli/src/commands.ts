@@ -40,7 +40,7 @@ export function parseFlags(argv: string[]) {
 
     const key = arg.slice(2)
     const next = argv[index + 1]
-    if (["cwd", "target", "category"].includes(key) && next && !next.startsWith("--")) {
+    if (["cwd", "target", "category", "search", "query"].includes(key) && next && !next.startsWith("--")) {
       flags.set(key, next)
       index += 1
     } else {
@@ -106,9 +106,18 @@ export async function listCommand(argv: string[] = []): Promise<CommandResult> {
   const { flags } = parseFlags(argv)
   const index = await readRegistryIndex()
   const category = flags.get("category")
-  const items = typeof category === "string"
-    ? index.items.filter((item) => item.category === category)
-    : index.items
+  const rawSearch = flags.get("search") ?? flags.get("query")
+  const query = typeof rawSearch === "string" ? rawSearch.trim().toLowerCase() : ""
+
+  const items = index.items.filter((item) => {
+    if (typeof category === "string" && item.category !== category) return false
+    if (!query) return true
+    return (
+      item.name.toLowerCase().includes(query) ||
+      item.title.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query)
+    )
+  })
 
   if (flags.has("json")) {
     return ok([JSON.stringify({ version: index.version, count: items.length, items }, null, 2)])
@@ -286,6 +295,12 @@ export async function doctorCommand(argv: string[]): Promise<CommandResult> {
     "space-x-",
     "space-y-"
   ]
+  const skylineClassHazards = [
+    { label: "Tailwind layered shadow (use tikxel-shadow)", pattern: /(?:^|[\s"'`])shadow-(?:2xs|xs|sm|md|lg|xl|2xl)(?:$|[\s"'`])/ },
+    { label: "Tailwind ring utility (use border-*)", pattern: /(?:^|[\s"'`])ring-(?:\d|primary|border|destructive)/ },
+    { label: "divide-x/divide-y child combinator", pattern: /(?:^|[\s"'`])divide-[xy]-/ }
+  ]
+  const componentsRoot = path.join(cwd, config.aliases.components)
   const sourceRoots = [
     config.aliases.components,
     config.aliases.lib,
@@ -295,15 +310,27 @@ export async function doctorCommand(argv: string[]): Promise<CommandResult> {
 
   for (const file of sourceFiles) {
     const content = await readFile(file, "utf8")
+    const relativeFile = path.relative(cwd, file)
     for (const token of forbidden) {
       if (content.includes(token)) {
-        problems.push(`Forbidden token ${token} in ${path.relative(cwd, file)}`)
+        problems.push(`Forbidden token ${token} in ${relativeFile}`)
+      }
+    }
+
+    if (file.startsWith(`${componentsRoot}${path.sep}`) && /\.(ts|tsx)$/.test(file)) {
+      for (const { label, pattern } of skylineClassHazards) {
+        if (pattern.test(content)) {
+          problems.push(`Skyline CSS hazard (${label}) in ${relativeFile}`)
+        }
+      }
+      if (/<Text\b[^>]*className=[^>]*[\s"'`](?:inline-)?flex(?=[\s"'`])/.test(content)) {
+        problems.push(`Skyline <Text> cannot use flex/inline-flex in ${relativeFile}`)
       }
     }
 
     for (const specifier of getLocalImportSpecifiers(content)) {
       if (!(await resolvesLocalImport(file, specifier))) {
-        problems.push(`Dangling local import ${specifier} in ${path.relative(cwd, file)}`)
+        problems.push(`Dangling local import ${specifier} in ${relativeFile}`)
       }
     }
   }

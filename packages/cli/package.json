@@ -1,6 +1,6 @@
 {
   "name": "tikxel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Atomic Tailwind CSS v4 source-first UI registry and CLI for WeChat Mini Programs (Skyline & WebView) and Taro React.",
   "type": "module",
   "license": "MIT",

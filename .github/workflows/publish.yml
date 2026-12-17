@@ -36,7 +36,6 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 24
-          registry-url: "https://registry.npmjs.org"
           cache: pnpm
 
       - name: Install dependencies
@@ -61,11 +60,10 @@ jobs:
             exit 1
           fi
 
-      - name: Publish tikxel to npmjs
+      - name: Publish tikxel to npmjs via OIDC Trusted Publisher
         working-directory: packages/cli
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          npm --version
           DIST_TAG="${{ inputs.tag || 'latest' }}"
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             npm publish --access public --tag "$DIST_TAG" --dry-run

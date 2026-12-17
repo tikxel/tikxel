@@ -78,7 +78,7 @@ npx tikxel doctor --cwd .
 | `tikxel update [--dry-run \| --check] [--force] [--cwd .]` | 原子升级受管源码并保护本地修改不被意外覆盖。 |
 | `tikxel diff [component...] [--json] [--cwd .]` | 对比本地已安装文件与最新 registry 快照的差异。 |
 | `tikxel info <component> [--json]` | 查看组件元信息、文件列表、依赖与 Skyline/WebView 兼容标记。 |
-| `tikxel list [--category <name>] [--json]` | 列出全部可安装组件，支持按分类筛选与 JSON 输出。 |
+| `tikxel list [--category <name>] [--search <term>] [--json]` | 列出或搜索全部可安装组件，支持按分类、关键词筛选与 JSON 输出。 |
 | `tikxel doctor [--json] [--cwd .]` | 检查 Skyline/WebView 规则、CSS 入口、依赖、锁文件与悬空导入。 |
 | `tikxel --version` | 输出当前安装的 CLI 版本号。 |
 
