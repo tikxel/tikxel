@@ -22,5 +22,5 @@
 组件或版本更新后，可用一条命令重新生成官网的公开 Registry 与 `llms.txt` 资产：
 
 ```bash
-pnpm --filter @tikxel/registry build -- --out ../../ui/public/r --llms ../../ui/public
+pnpm --filter @tikxel/registry build -- --out ../ui/public/r --llms ../ui/public
 ```

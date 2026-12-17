@@ -22,5 +22,5 @@ The `tikxel` CLI package (located at `packages/cli`, bundling the complete versi
 After updating components or releasing a new version, regenerate the website registry and `llms.txt` snapshot:
 
 ```bash
-pnpm --filter @tikxel/registry build -- --out ../../ui/public/r --llms ../../ui/public
+pnpm --filter @tikxel/registry build -- --out ../ui/public/r --llms ../ui/public
 ```
