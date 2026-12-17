@@ -1,0 +1,66 @@
+{
+  "name": "tikxel",
+  "version": "0.1.0",
+  "description": "Atomic Tailwind CSS v4 source-first UI registry and CLI for WeChat Mini Programs (Skyline & WebView) and Taro React.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Tikxel",
+  "homepage": "https://tikxel.github.io/ui",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tikxel/tikxel.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/tikxel/tikxel/issues"
+  },
+  "keywords": [
+    "tikxel",
+    "tailwind",
+    "tailwindcss",
+    "weapp",
+    "wechat",
+    "miniprogram",
+    "skyline",
+    "webview",
+    "taro",
+    "react",
+    "shadcn",
+    "ui",
+    "components",
+    "cli",
+    "ai"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "tikxel": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && pnpm --filter @tikxel/registry build --cli",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@tikxel/registry": "workspace:*",
+    "@types/node": "24.10.2",
+    "typescript": "5.9.3",
+    "vitest": "0.34.6"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

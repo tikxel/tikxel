@@ -1,0 +1,47 @@
+import * as React from "react"
+import { act, create } from "react-test-renderer"
+import { describe, expect, it, vi } from "vitest"
+
+import source from "./image-picker.tsx?raw"
+import { ImagePicker } from "./image-picker"
+import { expectMiniProgramSafeSource, findAllByHostType } from "../test/component-test-utils"
+
+describe("ImagePicker", () => {
+  it("renders add state and emits add action while under max count", () => {
+    const onAdd = vi.fn()
+    const tree = create(<ImagePicker files={[]} maxCount={1} onAdd={onAdd} />)
+    const root = findAllByHostType(tree.root, "View")[0]
+    const add = tree.root.findByProps({ "data-state": "add" })
+
+    expect(root?.props["data-count"]).toBe(0)
+    expect(root?.props["data-state"]).toBe("default")
+    expect(String(root?.props.className)).toContain("flex-wrap")
+    act(() => add.props.onClick())
+    expect(onAdd).toHaveBeenCalled()
+  })
+
+  it("separates preview from dedicated delete button and renders upload/error states", () => {
+    const file = { id: "a", url: "a.png", status: "uploading" as const, progress: 65 }
+    const onPreview = vi.fn()
+    const onRemove = vi.fn()
+    const tree = create(
+      <ImagePicker files={[file]} maxCount={1} onPreview={onPreview} onRemove={onRemove} />
+    )
+    const root = findAllByHostType(tree.root, "View")[0]
+    const item = tree.root.findByProps({ "data-state": "file" })
+    const removeBtn = tree.root.findByProps({ "data-role": "image-picker-remove" })
+
+    expect(root?.props["data-state"]).toBe("full")
+    expect(findAllByHostType(tree.root, "Image")[0]?.props.mode).toBe("aspectFill")
+    expect(tree.root.findByProps({ "data-role": "image-picker-uploading" })).toBeTruthy()
+
+    act(() => item.props.onClick())
+    expect(onPreview).toHaveBeenCalledWith(file, 0)
+    expect(onRemove).not.toHaveBeenCalled()
+
+    act(() => removeBtn.props.onClick({ stopPropagation: vi.fn() }))
+    expect(onRemove).toHaveBeenCalledWith(file)
+    expect(source).toContain("../primitives/taro")
+    expectMiniProgramSafeSource(source)
+  })
+})

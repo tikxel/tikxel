@@ -1,0 +1,5 @@
+/* VPT entry. Layer the reset below host styles and keep utilities available to both targets. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "./tokens.css";

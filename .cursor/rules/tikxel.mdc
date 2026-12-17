@@ -1,0 +1,25 @@
+---
+description: Tikxel atomic Tailwind CSS v4 UI architecture and WeChat Mini Program Skyline + WebView guardrails
+globs:
+  - "packages/ui/**/*.{ts,tsx,css}"
+  - "packages/registry/**/*.{ts,tsx}"
+  - "packages/cli/**/*.{ts,tsx}"
+  - "apps/miniprogram/**/*.{ts,tsx,css}"
+alwaysApply: true
+---
+
+# Tikxel Coding Rules
+
+1. **Dual-Engine Skyline + WebView Parity**:
+   - Always pair `flex` / `inline-flex` with explicit `flex-row` or `flex-col`.
+   - Never apply `flex` / `inline-flex` to `<Text>`; use `<Box>`.
+   - Forbidden utilities: `grid-cols-*`, `space-x-*`, `space-y-*`, `divide-x-*`, `divide-y-*`, `translate-*`, `backdrop-blur`, `shadow-sm/md/lg/xl`, `ring-*`, `hover:`, `active:`.
+   - Use `tikxel-shadow`, `gap-*`, `border-*`, and `<Pressable hoverClass="...">`.
+2. **No Browser DOM or Third-Party UI Libraries in `packages/ui`**:
+   - Import host primitives only from `../primitives` or `../primitives/taro`.
+   - Overlays use `Layer` (`../primitives/layer`), never `createPortal`.
+3. **Semantic Tokens & Anatomy**:
+   - Use semantic Tailwind tokens (`bg-background`, `text-foreground`, `bg-primary`, `border-border`, `text-muted-foreground`).
+   - Use `cn()` from `../lib/cn`, `cva` from `class-variance-authority`, and `data-slot` / `data-state` / `data-disabled` / `data-invalid`.
+4. **Verification**:
+   - Run `pnpm typecheck && pnpm test && pnpm check:ui && pnpm registry:build && pnpm build:cli`.

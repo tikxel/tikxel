@@ -1,0 +1,38 @@
+{
+  "name": "tikxel-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "build:cli": "pnpm --filter tikxel build",
+    "build:miniprogram": "pnpm --filter @tikxel/miniprogram build:weapp",
+    "check:ui": "pnpm check:ui:boundaries && pnpm check:ui:components && pnpm check:ui:tailwind && pnpm check:ui:skyline",
+    "check:ui:boundaries": "node scripts/check-ui-boundaries.mjs",
+    "check:ui:components": "node scripts/check-ui-components.mjs",
+    "check:ui:skyline": "node scripts/check-ui-skyline.mjs",
+    "check:ui:tailwind": "node scripts/check-ui-tailwind.mjs",
+    "dev:miniprogram": "pnpm --filter @tikxel/miniprogram dev:weapp",
+    "registry:build": "pnpm --filter @tikxel/registry build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "upload:miniprogram": "node scripts/upload-miniprogram.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.2",
+    "turbo": "^2.6.1",
+    "typescript": "5.9.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@swc/core",
+      "@tarojs/binding",
+      "@tarojs/cli",
+      "core-js",
+      "esbuild",
+      "sharp",
+      "weapp-tailwindcss"
+    ]
+  }
+}

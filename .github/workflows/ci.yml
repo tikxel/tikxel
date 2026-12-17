@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.34.5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run unit & contract tests
+        run: pnpm test
+
+      - name: Run UI, Tailwind & Skyline guardrails
+        run: pnpm check:ui
+
+      - name: Build registry, JSON Schema & llms artifacts
+        run: pnpm registry:build
+
+      - name: Build tikxel CLI package
+        run: pnpm build:cli
+
+      - name: Verify CLI package tests
+        run: pnpm --filter tikxel test
+
+      - name: Build miniprogram playground
+        run: pnpm build:miniprogram

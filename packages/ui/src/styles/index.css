@@ -1,0 +1,3 @@
+/* Taro entry combines Tailwind and shared tokens. Runtime overrides live in the consumer. */
+@import "tailwindcss";
+@import "./tokens.css";
